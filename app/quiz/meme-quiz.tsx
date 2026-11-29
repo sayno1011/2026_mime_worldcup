@@ -20,6 +20,7 @@ const questions = [
   {
     kind: "video",
     src: "/memes/quiz-02.mp4",
+    poster: "/memes/quiz-02-poster.webp",
     width: 720,
     height: 1280,
     choices: ["윤정아 챌린지", "카와이 다케쟈 다메데스카", "간바레 챌린지"],
@@ -51,6 +52,7 @@ const questions = [
   {
     kind: "video",
     src: "/memes/quiz-05.mp4",
+    poster: "/memes/quiz-05-poster.webp",
     width: 720,
     height: 1280,
     prompt: "이 노래의 주인은?",
@@ -78,6 +80,7 @@ const questions = [
   {
     kind: "video",
     src: "/memes/quiz-08.mp4",
+    poster: "/memes/quiz-08-poster.webp",
     width: 960,
     height: 720,
     prompt: "이 무대에서 선보인 곡의 제목은 ‘귀엽기만 하면 안 되나요?’라는 뜻이에요. 어떤 챌린지일까요?",
@@ -87,6 +90,7 @@ const questions = [
   {
     kind: "video",
     src: "/memes/quiz-09.mp4",
+    poster: "/memes/quiz-09-poster.webp",
     width: 720,
     height: 1280,
     prompt: "영상처럼 친구들과 각자의 일상을 시간대별로 짧게 찍어 한 편의 브이로그로 만드는 앱은?",
@@ -105,6 +109,7 @@ const questions = [
   {
     kind: "video",
     src: "/memes/quiz-11.mp4",
+    poster: "/memes/quiz-11-poster.webp",
     width: 720,
     height: 1280,
     prompt: "이 아저씨가 스카프를 파는 곳은?",
@@ -114,6 +119,7 @@ const questions = [
   {
     kind: "video",
     src: "/memes/quiz-12.mp4",
+    poster: "/memes/quiz-12-poster.webp",
     width: 720,
     height: 1280,
     prompt: "챌린지 이름은?",
@@ -152,6 +158,7 @@ const questions = [
   {
     kind: "video",
     src: "/memes/quiz-16.mp4",
+    poster: "/memes/quiz-16-poster.webp",
     width: 720,
     height: 1280,
     prompt: "챌린지 이름은?",
@@ -250,6 +257,7 @@ export function MemeQuiz() {
               maxLength={20} aria-describedby="quiz-name-hint" />
             <p id="quiz-name-hint">결과를 SNS에 공유할 때 이미지에 표시할 이름이에요.</p>
             <button className={styles.startButton} type="submit">테스트 시작</button>
+            <p className={styles.sourceNote}>퀴즈 난이도를 높이기 위해 문제 영상은 기본 무음으로 재생돼요.</p>
             <p className={styles.sourceNote}>다운로드한 영상은 인스타그램 공개 계정에서 게시자가 다운로드를 허용한 영상입니다.</p>
           </form>
         )}
@@ -266,6 +274,7 @@ function QuizQuestion({ question, number, onContinue }: {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const questionSection = useRef<HTMLElement>(null);
+  const answerFeedback = useRef<HTMLDivElement>(null);
   const correctAnswer = question.choices[question.correctIndex];
   const hint = "hint" in question ? question.hint : undefined;
   const answered = selectedAnswer !== null;
@@ -277,16 +286,20 @@ function QuizQuestion({ question, number, onContinue }: {
     questionSection.current?.scrollIntoView({ block: "start" });
   }, []);
 
+  useEffect(() => {
+    if (!answered) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    answerFeedback.current?.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "instant" : "smooth" });
+  }, [answered]);
+
   return (
     <section className={styles.question} aria-labelledby="question-title" ref={questionSection}>
       {question.kind === "image" ? (
         <Image className={styles.media} src={question.src} width={question.width} height={question.height}
           alt={question.alt} unoptimized />
       ) : question.kind === "video" ? (
-        <video className={styles.media} src={question.src} width={question.width} height={question.height}
-          controls muted playsInline preload="metadata" aria-label="밈 퀴즈 문제 영상">
-          이 브라우저에서는 영상을 재생할 수 없어요.
-        </video>
+        <QuizVideo question={question} />
       ) : (
         <div className={styles.textClue}>
           <p>{question.clue}</p>
@@ -316,20 +329,51 @@ function QuizQuestion({ question, number, onContinue }: {
           ))}
         </ul>
 
-        <div className={styles.feedback} role="status">
+        <div className={styles.answerFeedback} ref={answerFeedback}>
+          <div className={styles.feedback} role="status">
+            {answered && (
+              <p>
+                {!skipped && (isCorrect ? "맞았어요! " : "오답! ")}정답은 <strong>{correctAnswer}</strong>!
+                {question.kind === "text" && <span className={styles.explanation}>{question.explanation}</span>}
+              </p>
+            )}
+          </div>
           {answered && (
-            <p>
-              {!skipped && (isCorrect ? "맞았어요! " : "오답! ")}정답은 <strong>{correctAnswer}</strong>!
-              {question.kind === "text" && <span className={styles.explanation}>{question.explanation}</span>}
-            </p>
+            <button className={styles.continueButton} type="button" onClick={() => onContinue(isCorrect)}>
+              {number === questions.length ? "결과 보기" : "다음 문제"}
+            </button>
           )}
         </div>
-        {answered && (
-          <button className={styles.continueButton} type="button" onClick={() => onContinue(isCorrect)}>
-            {number === questions.length ? "결과 보기" : "다음 문제"}
-          </button>
-        )}
       </div>
     </section>
+  );
+}
+
+function QuizVideo({ question }: { question: Extract<Question, { kind: "video" }> }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const playButtonRef = useRef<HTMLButtonElement>(null);
+  const [showControls, setShowControls] = useState(false);
+
+  function revealControls() {
+    if (document.activeElement === playButtonRef.current) {
+      videoRef.current?.focus({ preventScroll: true });
+    }
+    setShowControls(true);
+  }
+
+  return (
+    <div className={`${styles.media} ${styles.videoFrame}`}>
+      <video ref={videoRef} src={question.src} poster={question.poster} width={question.width} height={question.height}
+        controls={showControls} muted playsInline preload="metadata" tabIndex={showControls ? undefined : -1}
+        onPlaying={revealControls} aria-label="밈 퀴즈 문제 영상">
+        이 브라우저에서는 영상을 재생할 수 없어요.
+      </video>
+      {!showControls && (
+        <button className={styles.videoPlay} ref={playButtonRef} type="button"
+          onClick={() => videoRef.current?.play().catch(revealControls)}>
+          <span>영상 재생</span>
+        </button>
+      )}
+    </div>
   );
 }
