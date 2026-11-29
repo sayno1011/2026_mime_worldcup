@@ -3,11 +3,11 @@ import { makeStoryCard, storyHeight, storyWidth } from "./quiz-story-card";
 import styles from "./quiz.module.css";
 
 function getGrade(score: number) {
-  if (score === 20) return "커뮤니티 망령";
-  if (score >= 15) return "2026년 알고리즘 마스터";
-  if (score >= 10) return "밈 좀 아는 사람";
-  if (score >= 5) return "당신 혹시 늙크크?";
-  return "늙크크를 넘어선 올크크";
+  if (score === 20) return { label: "커뮤니티 망령", illustration: "community-ghost" };
+  if (score >= 15) return { label: "2026년 알고리즘 마스터", illustration: "algorithm-master" };
+  if (score >= 10) return { label: "밈 좀 아는 사람", illustration: "meme-literate" };
+  if (score >= 5) return { label: "당신 혹시 늙크크?", illustration: "old-school" };
+  return { label: "늙크크를 넘어선 올크크", illustration: "retro-veteran" };
 }
 
 export function QuizResults({ displayName, score, total, onRetry }: {
@@ -22,7 +22,8 @@ export function QuizResults({ displayName, score, total, onRetry }: {
   const [exportFailed, setExportFailed] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
   const title = displayName ? `${displayName}님의 밈 테스트` : "내가 아는 밈 테스트";
-  const grade = getGrade(score);
+  const { label: grade, illustration } = getGrade(score);
+  const illustrationSrc = `/quiz-results/${illustration}.webp`;
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -34,7 +35,7 @@ export function QuizResults({ displayName, score, total, onRetry }: {
 
     let disposed = false;
     let url: string | undefined;
-    makeStoryCard(canvas, { title, score, total, grade })
+    makeStoryCard(canvas, { title, score, total, grade, illustrationSrc })
       .then((blob) => {
         if (disposed) return;
 
@@ -50,7 +51,7 @@ export function QuizResults({ displayName, score, total, onRetry }: {
       disposed = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [title, score, total, grade]);
+  }, [title, score, total, grade, illustrationSrc]);
 
   function downloadImage() {
     if (!story) return;
