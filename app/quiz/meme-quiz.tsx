@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { QuizResults } from "./quiz-results";
 import styles from "./quiz.module.css";
 
@@ -140,6 +140,7 @@ const questions = [
     src: "/memes/quiz-14.png",
     width: 299,
     height: 668,
+    visibleHeight: 418,
     alt: "아이찡이 웃으며 한 손을 얼굴 옆으로 들어 올린 모습",
     prompt: "여기서 아이찡이 한 말은?",
     choices: ["이거 제 이모지야", "이거 제 시그니처 포즈예요", "이게 제일 좋아하는 이모지예요"],
@@ -286,18 +287,28 @@ function QuizQuestion({ question, number, onContinue }: {
     questionSection.current?.scrollIntoView({ block: "start" });
   }, []);
 
-  useEffect(() => {
-    if (!answered) return;
+  useLayoutEffect(() => {
+    const feedback = answerFeedback.current;
+    if (!answered || !feedback) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    answerFeedback.current?.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "instant" : "smooth" });
+    const viewport = window.visualViewport;
+    const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+    const hiddenHeight = feedback.getBoundingClientRect().bottom - viewportBottom;
+    if (hiddenHeight > 0) {
+      window.scrollBy({ top: Math.ceil(hiddenHeight) + 12, behavior: "instant" });
+    }
   }, [answered]);
 
   return (
     <section className={styles.question} aria-labelledby="question-title" ref={questionSection}>
       {question.kind === "image" ? (
-        <Image className={styles.media} src={question.src} width={question.width} height={question.height}
-          alt={question.alt} unoptimized />
+        <div className={`${styles.media} ${styles.mediaFrame}`}>
+          <Image src={question.src} width={question.width} height={question.height} alt={question.alt} unoptimized
+            style={"visibleHeight" in question ? {
+              aspectRatio: `${question.width} / ${question.visibleHeight}`,
+              objectFit: "cover",
+            } : undefined} />
+        </div>
       ) : question.kind === "video" ? (
         <QuizVideo question={question} />
       ) : (
@@ -329,7 +340,7 @@ function QuizQuestion({ question, number, onContinue }: {
           ))}
         </ul>
 
-        <div className={styles.answerFeedback} ref={answerFeedback}>
+        <div ref={answerFeedback}>
           <div className={styles.feedback} role="status">
             {answered && (
               <p>
@@ -362,7 +373,7 @@ function QuizVideo({ question }: { question: Extract<Question, { kind: "video" }
   }
 
   return (
-    <div className={`${styles.media} ${styles.videoFrame}`}>
+    <div className={`${styles.media} ${styles.mediaFrame} ${styles.videoFrame}`}>
       <video ref={videoRef} src={question.src} poster={question.poster} width={question.width} height={question.height}
         controls={showControls} muted playsInline preload="metadata" tabIndex={showControls ? undefined : -1}
         onPlaying={revealControls} aria-label="밈 퀴즈 문제 영상">
