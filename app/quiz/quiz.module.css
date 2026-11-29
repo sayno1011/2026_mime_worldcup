@@ -91,16 +91,19 @@
   border-radius: 12px;
 }
 
-.videoFrame {
+.mediaFrame {
   position: relative;
   overflow: hidden;
-  background: var(--ink);
 }
 
-.videoFrame video {
+.mediaFrame > :is(img, video) {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.videoFrame {
+  background: var(--ink);
 }
 
 .videoPlay {
@@ -224,10 +227,6 @@
 
 .answer[data-state="incorrect"] {
   background: #ffd4c8;
-}
-
-.answerFeedback {
-  scroll-margin-block: 12px;
 }
 
 .feedback p {
