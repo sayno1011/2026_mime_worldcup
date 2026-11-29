@@ -27,15 +27,9 @@ export const memes: Meme[] = [
   // 7월
   { id: "bAC1ppSrP0M", kind: "youtube", title: "왁뿌볼 / 왁뿌" },
 
+  { id: "_CR8-m9nUdA", kind: "youtube", title: "동결건조" },
+
   // 10월
-  {
-    id: "hidden-wealth",
-    kind: "image",
-    title: "부라는 게 숨긴다고 숨겨지는 것도 아니고",
-    src: "/memes/hidden-wealth.png",
-    alt: "노릇하게 구운 햄 사진 두 장과 평범한 벌이로는 저런 생활이 불가능하다는 댓글",
-    background: "light",
-  },
   { id: "f87EqA1LfMU", kind: "youtube", title: "미혼앤비혼 / 이혼앤비혼" },
   { id: "XgkZijYOXMA", kind: "youtube", title: "존박 맥도날드 주문 랩 / 존박 세트" },
   { id: "6uHLAj1c0D0", kind: "youtube", title: "이거 제 이모지야" },
