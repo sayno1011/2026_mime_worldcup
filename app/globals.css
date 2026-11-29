@@ -30,6 +30,7 @@ button {
 }
 
 button:focus-visible,
+.action:focus-visible,
 .cards:focus-visible {
   outline: 3px solid #4b39ca;
   outline-offset: 3px;
@@ -368,6 +369,7 @@ h2 {
   font-weight: 900;
   letter-spacing: -.05em;
   text-align: left;
+  text-decoration: none;
 }
 
 .action svg {

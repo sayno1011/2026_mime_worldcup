@@ -1,0 +1,251 @@
+.quiz {
+  max-width: 860px;
+  margin-inline: auto;
+  border: 1px solid #d5cfc3;
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.compactScreen {
+  max-width: 520px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px clamp(16px, 4vw, 36px);
+  border-bottom: 1px solid #ddd5c6;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.header a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.body {
+  padding: clamp(18px, 4vw, 36px);
+}
+
+.title {
+  margin-bottom: 18px;
+  font-size: clamp(25px, 5vw, 42px);
+  overflow-wrap: anywhere;
+}
+
+.startForm {
+  display: grid;
+  gap: 8px;
+}
+
+.startForm label {
+  font-weight: 800;
+}
+
+.startForm label span,
+.startForm p {
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.startForm input {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: #fffdf8;
+  color: var(--ink);
+  font: inherit;
+}
+
+.startForm input:focus-visible {
+  outline: 3px solid #4b39ca;
+  outline-offset: 3px;
+}
+
+.startButton {
+  margin-top: 10px;
+  box-shadow: 0 3px 0 var(--line);
+}
+
+.startForm .sourceNote {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.question {
+  display: grid;
+  gap: clamp(16px, 4vw, 30px);
+}
+
+.media {
+  display: block;
+  width: min(100%, 340px);
+  height: auto;
+  margin-inline: auto;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+}
+
+.textClue {
+  display: grid;
+  gap: 18px;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #e1d5ff;
+  font-size: clamp(18px, 4vw, 22px);
+  font-weight: 800;
+  line-height: 1.55;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.dialogue {
+  justify-self: start;
+  padding: 8px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px 10px 10px 2px;
+  background: #fffdf8;
+  box-shadow: 2px 2px 0 var(--line);
+}
+
+.progress {
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.prompt {
+  margin-block: 3px 12px;
+  font-size: clamp(21px, 4vw, 29px);
+  letter-spacing: -.055em;
+}
+
+.hint {
+  margin-bottom: 12px;
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.answers {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.answer,
+.continueButton,
+.startButton,
+.resultButton {
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.answer {
+  width: 100%;
+  background: #fffdf8;
+  text-align: left;
+}
+
+.answer:hover[aria-disabled="false"] {
+  background: #e1d5ff;
+}
+
+.answer[aria-disabled="true"] {
+  cursor: default;
+}
+
+.answer[data-state="correct"] {
+  background: #cdeacb;
+}
+
+.answer[data-state="incorrect"] {
+  background: #ffd4c8;
+}
+
+.feedback p {
+  margin-block: 14px 10px;
+  font-weight: 650;
+}
+
+.explanation {
+  display: block;
+  margin-top: 4px;
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.continueButton,
+.startButton {
+  background: var(--orange);
+}
+
+.results {
+  width: min(100%, 360px);
+  margin-inline: auto;
+}
+
+.storyPreview,
+.resultFallback {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  margin-inline: auto;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #e1d5ff;
+}
+
+.resultFallback {
+  padding: 24px;
+  font-size: 23px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.resultActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.resultButton {
+  background: #fffdf8;
+}
+
+.primaryResultButton {
+  grid-column: 1 / -1;
+  background: var(--orange);
+  box-shadow: 0 3px 0 var(--line);
+}
+
+.resultButton:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.shareHint,
+.shareStatus:not(:empty) {
+  margin-top: 10px;
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (min-width: 620px) {
+  .question {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
